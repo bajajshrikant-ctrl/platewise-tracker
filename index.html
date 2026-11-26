@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251e"><meta name="description" content="Private, photo-first vegetarian nutrition tracker">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Platewise · Nutrition</title>
+<style>
+:root{--bg:#f4f7f2;--card:#fff;--ink:#172820;--muted:#708078;--green:#176b4a;--lime:#d9f3a5;--line:#e4ebe5;--orange:#ef9b50;--red:#c95757;--shadow:0 8px 24px #173b2810}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}
+header{background:#10251e;color:white;padding:22px 18px 24px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:20px;font-weight:800;letter-spacing:-.5px}.brand span{color:#c9ee8e}.date{font-size:12px;color:#b9c9bf}
+.wrap{max-width:720px;margin:auto;padding:0 15px}.hero{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#1c382d;border:1px solid #365244;border-radius:17px;padding:14px}.metric small{color:#b7c8be}.metric strong{display:block;font-size:27px;margin:3px 0}.metric em{font-style:normal;color:#c9ee8e;font-size:11px}
+main{max-width:720px;margin:16px auto;padding:0 15px}.page{display:none}.page.active{display:block}
+h2{font-size:20px;margin:18px 0 10px;letter-spacing:-.4px}.sub{color:var(--muted);font-size:13px;margin-top:-4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+button,.btn{border:0;border-radius:13px;padding:12px 15px;background:var(--green);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#edf4ee;color:var(--green)}button.ghost{background:transparent;color:var(--green);padding:8px}
+.camera{display:block;width:100%;padding:19px;text-align:center;border:2px dashed #9cb9a7;background:#f4faf3;color:var(--green);border-radius:18px;font-size:16px}
+.camera b{display:block;font-size:40px;margin-bottom:6px}
+input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink);font:inherit;margin:5px 0 10px}
+label{font-size:12px;color:var(--muted);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.progress{height:9px;border-radius:9px;background:#eaf0eb;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--green);border-radius:9px}
+.food{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.food:last-child{border:0}.thumb{width:48px;height:48px;border-radius:12px;background:#edf4ee;display:grid;place-items:center;font-size:23px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}.foodinfo{flex:1;min-width:0}.foodinfo b{display:block}.foodinfo small{color:var(--muted)}
+.pill{font-size:11px;border-radius:20px;background:#edf4ee;color:var(--green);padding:5px 8px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:#78867e;padding:7px 10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}nav button span{font-size:20px}nav button.active{color:var(--green)}
+canvas{width:100%;height:190px;display:block}
+.notice{background:#fff7e9;border:1px solid #f5dfba;color:#79501c;border-radius:13px;padding:11px;font-size:12px;line-height:1.45}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+#busy{display:none;position:fixed;inset:0;background:#10251ebd;color:white;z-index:10;align-items:center;justify-content:center;text-align:center;padding:25px}
+.spinner{width:38px;height:38px;border:4px solid #ffffff55;border-top-color:#d9f3a5;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px}@keyframes spin{to{transform:rotate(360deg)}}
+dialog{border:0;border-radius:20px;width:min(92%,440px);box-shadow:0 20px 80px #0005;padding:20px}dialog::backdrop{background:#10251e88}
+@media(min-width:600px){body{padding-bottom:20px}nav{position:sticky;max-width:720px;margin:20px auto;border:1px solid var(--line);border-radius:16px;bottom:10px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="top"><div class="brand">plate<span>wise</span></div><div class="date" id="today"></div></div>
+<div class="hero">
+<div class="metric"><small>Calories today</small><strong id="headKcal">0</strong><em id="kcalTarget">of 2,100 kcal</em><div class="progress"><i id="kcalBar" style="width:0%"></i></div></div>
+<div class="metric"><small>Protein today</small><strong id="headProtein">0 g</strong><em id="proteinTarget">of 120 g</em><div class="progress"><i id="proteinBar" style="width:0%"></i></div></div>
+</div></div></header>
+<main>
+<section class="page active" id="home">
+<h2>Today's food</h2><p class="sub">Snap your plate. AI estimates and logs automatically.</p>
+<div class="card">
+<label class="camera" for="photo"><b>📸</b>Snap a meal or choose a photo<small style="display:block;margin-top:5px;color:#708078">AI identifies foods and estimates portions & macros</small></label>
+<input id="photo" type="file" accept="image/*" capture="environment" hidden>
+<div class="small" style="margin-top:9px">Automatic logging is ON. AI estimates can be inaccurate, especially for oil, hidden ingredients and portion depth.</div>
+</div>
+<div class="card"><div class="row"><b>Food diary</b><span class="pill" id="mealCount">0 entries</span></div><div id="foodList"><p class="small">No meals logged today yet.</p></div></div>
+<div class="card"><b>Quick manual entry</b><div class="grid2"><div><label>Food name</label><input id="manualName" placeholder="e.g. Paneer bhurji"></div><div><label>Calories</label><input id="manualKcal" type="number" placeholder="kcal"></div><div><label>Protein (g)</label><input id="manualProtein" type="number" placeholder="grams"></div><div><label>Carbs (g)</label><input id="manualCarbs" type="number" placeholder="grams"></div><div><label>Fat (g)</label><input id="manualFat" type="number" placeholder="grams"></div><div><label>Fibre (g)</label><input id="manualFiber" type="number" placeholder="grams"></div></div><button style="width:100%" id="addManual">Add food</button></div>
+</section>
+<section class="page" id="insights"><h2>Insights</h2><p class="sub">Trends from your saved entries on this phone.</p>
+<div class="card"><div class="row"><b>7-day calorie intake</b><span class="pill">kcal/day</span></div><canvas id="calChart" width="600" height="220"></canvas></div>
+<div class="card"><div class="row"><b>7-day protein intake</b><span class="pill">grams/day</span></div><canvas id="proChart" width="600" height="220"></canvas></div>
+<div class="card"><div class="row"><b>Weight trend</b><span class="pill">kg</span></div><canvas id="weightChart" width="600" height="220"></canvas><div id="weightSummary" class="small">Add weigh-ins to see your trend.</div></div>
+<div class="card"><b>Log weekly weight</b><div class="grid2"><div><label>Date</label><input id="weightDate" type="date"></div><div><label>Weight (kg)</label><input id="weightValue" type="number" step=".1" placeholder="92.5"></div></div><button id="addWeight" style="width:100%">Save weight</button><div id="weightList" class="small" style="margin-top:10px"></div></div>
+</section>
+<section class="page" id="settings"><h2>Settings & backup</h2>
+<div class="card"><b>Daily targets</b><div class="grid2"><div><label>Calories (kcal)</label><input id="targetKcal" type="number" value="2100"></div><div><label>Protein (g)</label><input id="targetProtein" type="number" value="120"></div></div><button id="saveTargets" style="width:100%">Save targets</button></div>
+<div class="card"><b>AI photo recognition</b><p class="small">Uses Gemini Flash vision. Add your own API key. The key stays in this browser's local storage. Photos are sent to Google for analysis; your food diary remains on this phone.</p><label>Gemini API key</label><input id="apiKey" type="password" placeholder="Paste API key" autocomplete="off"><label>Model</label><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option></select><button id="saveAI" style="width:100%">Save AI settings</button><p class="small" id="aiStatus">AI not configured yet.</p><div class="notice" style="margin-top:10px">Personal-use setup: a browser-stored API key is not suitable for a public multi-user app. Do not share this app URL with others while your key is configured. Google free-tier prompts may be used to improve Google products. Review its current terms before sending personal images.</div></div>
+<div class="card"><b>Your data</b><p class="small">Food diary, weight records, targets and settings are stored locally in this browser. Clearing site data may erase them.</p><div class="actions"><button class="secondary" id="export">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div><button class="secondary" id="clear" style="width:100%;margin-top:10px">Delete all local data</button></div>
+</section>
+</main>
+<nav><button class="active" data-page="home"><span>🍽️</span>Today</button><button data-page="insights"><span>📈</span>Insights</button><button data-page="settings"><span>⚙️</span>Settings</button></nav>
+<div id="busy"><div><div class="spinner"></div><b>Analysing your plate…</b><p class="small" style="color:#e0eee5">Estimating foods, portions and nutrition.</p></div></div>
+<dialog id="editDialog"><h3>Edit food entry</h3><label>Food name</label><input id="editName"><div class="grid2"><div><label>Calories</label><input id="editKcal" type="number"></div><div><label>Protein (g)</label><input id="editProtein" type="number"></div><div><label>Carbs (g)</label><input id="editCarbs" type="number"></div><div><label>Fat (g)</label><input id="editFat" type="number"></div><div><label>Fibre (g)</label><input id="editFiber" type="number"></div></div><div class="actions"><button class="secondary" id="cancelEdit">Cancel</button><button id="saveEdit">Save changes</button></div></dialog>
+<script>
+const DB='platewise_local_v1';
+const defaults={foods:[],weights:[],targets:{kcal:2100,protein:120},ai:{key:'',model:'gemini-2.5-flash'}};
+let db=load(),editingId=null;
+function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(DB)||'{}')}}catch{return structuredClone(defaults)}}
+function save(){localStorage.setItem(DB,JSON.stringify(db));render()}
+function dayKey(d=new Date()){return d.toLocaleDateString('en-CA')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function todayFoods(){return db.foods.filter(x=>x.date===dayKey())}
+function totals(items){return items.reduce((a,x)=>{for(let k of ['kcal','protein','carbs','fat','fiber'])a[k]+=Number(x[k]||0);return a},{kcal:0,protein:0,carbs:0,fat:0,fiber:0})}
+function render(){let t=totals(todayFoods()),tk=db.targets.kcal||2100,tp=db.targets.protein||120;
+document.getElementById('headKcal').textContent=Math.round(t.kcal);document.getElementById('headProtein').textContent=Math.round(t.protein)+' g';document.getElementById('kcalTarget').textContent='of '+tk+' kcal';document.getElementById('proteinTarget').textContent='of '+tp+' g';document.getElementById('kcalBar').style.width=Math.min(100,t.kcal/tk*100)+'%';document.getElementById('proteinBar').style.width=Math.min(100,t.protein/tp*100)+'%';
+let list=todayFoods();document.getElementById('mealCount').textContent=list.length+' entries';document.getElementById('foodList').innerHTML=list.length?list.slice().reverse().map(x=>`<div class="food"><div class="thumb">${x.photo?`<img src="${x.photo}" alt="">`:'🥗'}</div><div class="foodinfo"><b>${esc(x.name)}</b><small>${Math.round(x.kcal)} kcal · ${Math.round(x.protein)}g protein · ${esc(x.portion||'estimated serving')}</small></div><button class="ghost" onclick="editFood('${x.id}')">✎</button><button class="ghost" onclick="deleteFood('${x.id}')">×</button></div>`).join(''):'<p class="small">No meals logged today yet.</p>';
+document.getElementById('targetKcal').value=tk;document.getElementById('targetProtein').value=tp;document.getElementById('apiKey').value=db.ai.key||'';document.getElementById('model').value=db.ai.model||'gemini-2.5-flash';document.getElementById('aiStatus').textContent=db.ai.key?'AI photo logging is configured.':'Add an API key to enable photo logging.';
+drawCharts();renderWeights()}
+function addFood(x){db.foods.push({id:crypto.randomUUID(),date:dayKey(),created:Date.now(),...x});save()}
+function deleteFood(id){db.foods=db.foods.filter(x=>x.id!==id);save()}
+function editFood(id){let x=db.foods.find(x=>x.id===id);if(!x)return;editingId=id;for(let k of ['name','kcal','protein','carbs','fat','fiber'])document.getElementById('edit'+k[0].toUpperCase()+k.slice(1)).value=x[k]??'';document.getElementById('editDialog').showModal()}
+document.getElementById('cancelEdit').onclick=()=>document.getElementById('editDialog').close();
+document.getElementById('saveEdit').onclick=()=>{let x=db.foods.find(x=>x.id===editingId);if(x){for(let k of ['name','kcal','protein','carbs','fat','fiber'])x[k]=k==='name'?document.getElementById('editName').value:Number(document.getElementById('edit'+k[0].toUpperCase()+k.slice(1)).value||0);save()}document.getElementById('editDialog').close()};
+document.getElementById('addManual').onclick=()=>{let name=document.getElementById('manualName').value.trim();if(!name)return alert('Enter a food name');addFood({name,kcal:+manualKcal.value||0,protein:+manualProtein.value||0,carbs:+manualCarbs.value||0,fat:+manualFat.value||0,fiber:+manualFiber.value||0,portion:'manual entry'});['manualName','manualKcal','manualProtein','manualCarbs','manualFat','manualFiber'].forEach(id=>document.getElementById(id).value='')};
+document.getElementById('saveTargets').onclick=()=>{db.targets={kcal:+targetKcal.value||2100,protein:+targetProtein.value||120};save();alert('Targets saved')};
+document.getElementById('saveAI').onclick=()=>{db.ai={key:apiKey.value.trim(),model:model.value};save();alert('AI settings saved on this device')};
+function fileToJpeg(file){return new Promise((resolve,reject)=>{let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let c=document.createElement('canvas'),scale=Math.min(1,1400/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.82).split(',')[1])};img.onerror=reject;img.src=url})}
+document.getElementById('photo').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(!db.ai.key){alert('First add your Gemini API key in Settings.');e.target.value='';return}document.getElementById('busy').style.display='flex';try{let b64=await fileToJpeg(f);let prompt=`You are a careful nutrition estimation assistant for Indian vegetarian meals. Inspect this single meal photo. Identify visible foods and estimate edible portion sizes in grams/ml. Infer common Indian preparation cautiously. Do not assume low oil. Return ONLY valid JSON: {"items":[{"name":"food name","portion":"estimated portion, e.g. 2 medium rotis (60g atta)","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0}],"totals":{"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0},"notes":"brief uncertainty note"}. Estimate each visible component separately. If uncertain, state assumptions in notes. Avoid false precision.`;
+let url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(db.ai.model)}:generateContent`;
+let res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':db.ai.key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
+let data=await res.json();if(!res.ok)throw Error(data.error?.message||'AI request failed');let txt=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';let parsed=JSON.parse(txt.replace(/^```json|```$/g,'').trim());if(!parsed.items?.length)throw Error('No food items detected. Try a clearer photo.');
+let preview=await new Promise(resolve=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas'),s=Math.min(1,180/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.65))};im.src='data:image/jpeg;base64,'+b64});
+parsed.items.forEach((x,i)=>addFood({...x,photo:i===0?preview:null,source:'AI photo estimate',notes:parsed.notes||''}));alert('Logged '+parsed.items.length+' detected food item(s). AI estimates are approximate.');}
+catch(err){alert('Could not analyse this photo: '+err.message)}finally{document.getElementById('busy').style.display='none';e.target.value=''}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='insights')drawCharts()});
+document.getElementById('addWeight').onclick=()=>{let date=weightDate.value||dayKey(),kg=+weightValue.value;if(!kg||kg<30||kg>300)return alert('Enter a valid weight in kg');db.weights=db.weights.filter(x=>x.date!==date);db.weights.push({date,kg});db.weights.sort((a,b)=>a.date.localeCompare(b.date));save();weightValue.value=''};
+function renderWeights(){let w=db.weights.slice().sort((a,b)=>a.date.localeCompare(b.date));weightList.innerHTML=w.slice(-8).reverse().map(x=>`${x.date}: <b>${x.kg.toFixed(1)} kg</b>`).join(' · ')||'No weigh-ins yet';if(w.length>1){let d=w[w.length-1].kg-w[0].kg;weightSummary.textContent=`Change since first entry: ${d>0?'+':''}${d.toFixed(1)} kg · ${w.length} weigh-ins`}else weightSummary.textContent='Add weigh-ins to see your trend.'}
+function lastDays(n){let a=[];for(let i=n-1;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);a.push(dayKey(d))}return a}
+function chart(id,labels,values,color,suffix){let c=document.getElementById(id),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);let max=Math.max(10,...values)*1.18;ctx.strokeStyle='#e6eee8';ctx.fillStyle='#78867e';ctx.font='12px sans-serif';for(let j=0;j<4;j++){let y=20+j*(H-55)/3;ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(W-8,y);ctx.stroke();ctx.fillText(Math.round(max*(3-j)/3),3,y+4)}let bw=(W-55)/labels.length*.48;values.forEach((v,i)=>{let x=48+i*(W-55)/labels.length+((W-55)/labels.length-bw)/2,h=(H-55)*v/max,y=H-32-h;ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,bw,h,7);ctx.fill();ctx.fillStyle='#64736b';ctx.textAlign='center';ctx.fillText(labels[i],x+bw/2,H-10);if(v>0)ctx.fillText(Math.round(v)+suffix,x+bw/2,y-7)});ctx.textAlign='left'}
+function drawCharts(){let days=lastDays(7),labels=days.map(d=>d.slice(5));let ks=days.map(d=>Math.round(totals(db.foods.filter(x=>x.date===d)).kcal)),ps=days.map(d=>Math.round(totals(db.foods.filter(x=>x.date===d)).protein));chart('calChart',labels,ks,'#247a54','');chart('proChart',labels,ps,'#e49a4c','g');let w=db.weights.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-10),c=weightChart,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(!w.length){ctx.fillStyle='#7b8981';ctx.font='16px sans-serif';ctx.fillText('No weight records yet',20,100);return}let vals=w.map(x=>x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;ctx.strokeStyle='#e6eee8';for(let j=0;j<4;j++){let y=20+j*55;ctx.beginPath();ctx.moveTo(42,y);ctx.lineTo(590,y);ctx.stroke()}ctx.strokeStyle='#247a54';ctx.lineWidth=4;ctx.beginPath();w.forEach((x,i)=>{let px=50+i*(530/Math.max(1,w.length-1)),py=190-(x.kg-min)/(max-min)*150;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();w.forEach((x,i)=>{let px=50+i*(530/Math.max(1,w.length-1)),py=190-(x.kg-min)/(max-min)*150;ctx.fillStyle='#247a54';ctx.beginPath();ctx.arc(px,py,5,0,7);ctx.fill();ctx.fillStyle='#65746b';ctx.font='11px sans-serif';ctx.fillText(x.kg.toFixed(1),px-12,py-12);ctx.fillText(x.date.slice(5),px-17,210)})}
+document.getElementById('export').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='platewise-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>importFile.click();document.getElementById('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.foods||!x.weights)throw Error('Invalid backup');db=x;save();alert('Backup restored')}catch(err){alert(err.message)}};
+document.getElementById('clear').onclick=()=>{if(confirm('Permanently delete all local food and weight records?')){localStorage.removeItem(DB);db=load();save()}};
+document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+weightDate.value=dayKey();render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;let b=document.createElement('button');b.textContent='Install app';b.style.cssText='position:fixed;right:14px;bottom:85px;z-index:3;box-shadow:0 5px 20px #0003';b.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;b.remove()};document.body.appendChild(b)});
+</script></body></html>
